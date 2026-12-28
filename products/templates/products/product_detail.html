@@ -1,0 +1,321 @@
+
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ product.name }} - Ucuz Alışveriş</title>
+
+    <link rel="stylesheet"
+          href="{% static 'products/css/style.css' %}">
+</head>
+
+<body>
+
+<header class="main-header">
+
+    <div class="logo">
+        <span>♡</span> Ucuz Alışveriş
+    </div>
+
+    <nav>
+        <a href="{% url 'home' %}">Ana Sayfa</a>
+        <a href="{% url 'home' %}#products">Ürünler</a>
+        <a href="{% url 'favorites' %}">♡ Favoriler</a>
+    </nav>
+
+</header>
+
+
+<section class="detail-page">
+
+    <!-- PRODUCT INFORMATION -->
+
+    <div class="detail-product">
+
+        <div class="detail-image">
+
+            {% if product.image %}
+
+                <img src="{{ product.image }}"
+                     alt="{{ product.name }}">
+
+            {% else %}
+
+                <div class="no-image">
+                    {{ product.name }}
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="detail-info">
+
+            <span class="hero-tag">
+                ÜRÜN DETAYLARI
+            </span>
+
+            <h1>{{ product.name }}</h1>
+
+            <p>{{ product.description }}</p>
+
+            <div class="original-price">
+                Ürün kayıtlı fiyatı:
+                <strong>{{ product.price }} TL</strong>
+            </div>
+
+            <div class="original-store">
+                Kayıtlı mağaza: {{ product.store }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRICE COMPARISON -->
+
+    <div class="comparison-section">
+
+        <div class="section-heading">
+
+            <span>EN AVANTAJLI SEÇENEKLER</span>
+
+            <h2>Mağazalar Arası Fiyat Karşılaştırması</h2>
+
+            <p>
+                Ürün fiyatı ve kargo ücretini birlikte
+                karşılaştırarak en uygun mağazayı bulun.
+            </p>
+
+        </div>
+
+
+        {% if offers %}
+
+            <div class="comparison-summary">
+
+                <div class="summary-item">
+
+                    <span>Toplam Mağaza</span>
+
+                    <strong>{{ offers|length }}</strong>
+
+                </div>
+
+{% if tasarruf > 0 %}
+
+    <div class="tasarruf-box">
+
+        <span class="tasarruf-icon">♡</span>
+
+        <h3>Akıllı Alışveriş, Daha Fazla Tasarruf!</h3>
+
+        <p>
+            En pahalı mağaza yerine en uygun mağazayı
+            seçerek tasarruf edebilirsiniz.
+        </p>
+
+        <div class="tasarruf-amount">
+            {{ tasarruf }} TL
+        </div>
+
+        <span class="tasarruf-label">
+            Toplam Tasarruf
+        </span>
+
+    </div>
+
+{% endif %}
+
+
+                <div class="summary-item">
+
+                    <span>En Uygun Toplam Fiyat</span>
+
+                    <strong>{{ en_ucuz_fiyat.toplam_fiyat }} TL</strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="comparison-list">
+
+                {% for offer in offers %}
+
+                    <div class="comparison-card">
+
+                        <div class="comparison-store">
+
+                            <span class="store-number">
+                                MAĞAZA {{ forloop.counter }}
+                            </span>
+
+                            <h3>{{ offer.store }}</h3>
+
+                            {% if offer.id == en_ucuz_fiyat.id %}
+
+                                <span class="cheap-badge">
+                                    ♡ EN UCUZ
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="comparison-price">
+
+                            <span>Ürün Fiyatı</span>
+
+                            <h3>{{ offer.price }} TL</h3>
+
+                        </div>
+
+
+                        <div class="comparison-shipping">
+
+                            <span>Kargo Ücreti</span>
+
+                            <h3>{{ offer.kargo_ucreti }} TL</h3>
+
+                        </div>
+
+
+                        <div class="comparison-total">
+
+                            <span>Toplam Fiyat</span>
+
+                            <h3>{{ offer.toplam_fiyat }} TL</h3>
+
+                        </div>
+
+
+                        <div class="comparison-action">
+
+                            {% if offer.product_url %}
+
+                                <a href="{{ offer.product_url }}"
+                                   class="buy-button"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    Mağazaya Git →
+
+                                </a>
+
+                            {% else %}
+
+                                <span class="unavailable">
+                                    Bağlantı mevcut değil
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-message">
+
+                Bu ürün için henüz mağaza teklifi eklenmemiş.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- FIYAT ALARMI -->
+
+    <div class="price-alert-section">
+
+        <div class="price-alert-content">
+
+            <span class="price-alert-icon">♡</span>
+
+            <h2>Fiyat Alarmı Oluştur</h2>
+
+            <p>
+                Bu ürünün istediğiniz fiyata düşmesini bekleyin.
+                Hedef fiyatınızı belirleyin, fiyatı takip edelim.
+            </p>
+
+            <form method="POST"
+                  action="{% url 'add_price_alert' product.id %}">
+
+                {% csrf_token %}
+
+                <label for="target_price">
+                    Hedef Fiyatınızı Girin (TL)
+                </label>
+
+                <input
+                    type="number"
+                    id="target_price"
+                    name="target_price"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Örn: 20000"
+                    required
+                >
+
+                <button type="submit" class="alert-button">
+                    ♡ Fiyat Alarmı Oluştur
+                </button>
+
+            </form>
+
+            <a href="{% url 'price_alerts' %}"
+               class="alert-list-link">
+                Fiyat Alarmlarım →
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="back-button-area">
+
+
+        <a href="{% url 'home' %}"
+           class="detail-button">
+
+            ← Ana Sayfaya Dön
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <h3>♡ Ucuz Alışveriş</h3>
+
+    <p>Akıllı alışveriş, doğru fiyat!</p>
+
+    <span>© 2026 Ucuz Alışveriş</span>
+
+</footer>
+
+
+</body>
+</html>

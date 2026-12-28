@@ -1,0 +1,124 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fiyat Alarmlarım - Ucuz Alışveriş</title>
+
+    <link rel="stylesheet"
+          href="{% static 'products/css/style.css' %}">
+</head>
+
+<body>
+
+<header class="main-header">
+
+    <div class="logo">
+        <span>♡</span> Ucuz Alışveriş
+    </div>
+
+    <nav>
+        <a href="{% url 'home' %}">Ana Sayfa</a>
+        <a href="{% url 'favorites' %}">♡ Favoriler</a>
+        <a href="{% url 'cart' %}">🛒 Sepetim</a>
+    </nav>
+
+</header>
+
+
+<section class="products-section">
+
+    <div class="section-heading">
+
+        <span>AKILLI FİYAT TAKİBİ</span>
+
+        <h2>Fiyat Alarmlarım ♡</h2>
+
+        <p>Belirlediğiniz fiyatları ve ürünlerin güncel durumunu takip edin.</p>
+
+    </div>
+
+
+    <div class="alerts-container">
+
+        {% for alert in alerts %}
+
+        <div class="alert-card">
+
+            <h3>{{ alert.product.name }}</h3>
+
+            <p>
+                Hedef Fiyat:
+                <strong>{{ alert.target_price }} TL</strong>
+            </p>
+
+            {% if alert.current_price != None %}
+
+                <p>
+                    Güncel Fiyat:
+                    <strong>{{ alert.current_price }} TL</strong>
+                </p>
+
+                {% if alert.is_triggered %}
+
+                    <div class="alert-success">
+                        ♡ Fiyat Düştü! Hedef fiyatınıza ulaşıldı.
+                    </div>
+
+                {% else %}
+
+                    <div class="alert-waiting">
+                        Fiyatınız henüz hedef seviyeye ulaşmadı.
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="alert-waiting">
+                    Henüz mağaza teklifi bulunmuyor.
+                </div>
+
+            {% endif %}
+
+            <a href="{% url 'product_detail' alert.product.id %}"
+               class="detail-button">
+                Ürünü İncele
+            </a>
+
+        </div>
+
+        {% empty %}
+
+            <div class="empty-cart">
+                <h3>Henüz fiyat alarmınız yok ♡</h3>
+                <p>Bir ürün seçerek fiyat alarmı oluşturabilirsiniz.</p>
+
+                <a href="{% url 'home' %}" class="buy-button">
+                    Ürünleri Keşfet
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <h3>♡ Ucuz Alışveriş</h3>
+
+    <p>Akıllı alışveriş, doğru fiyat!</p>
+
+    <span>© 2026 Ucuz Alışveriş</span>
+
+</footer>
+
+</body>
+</html>

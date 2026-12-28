@@ -1,0 +1,337 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ucuz Alışveriş</title>
+
+    <link rel="stylesheet"
+          href="{% static 'products/css/style.css' %}">
+</head>
+
+<body>
+
+<header class="main-header">
+
+    <div class="logo">
+        <span>♡</span> Ucuz Alışveriş
+    </div>
+
+    <nav>
+        <a href="{% url 'home' %}">Ana Sayfa</a>
+        <a href="#products">Ürünler</a>
+        <a href="#categories">Kategoriler</a>
+        <a href="{% url 'favorites' %}">♡ Favoriler</a>
+        <a href="{% url 'cart' %}">🛒 Sepetim</a>
+    </nav>
+
+</header>
+
+
+<!-- HERO BANNER -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="hero-tag">AKILLI ALIŞVERİŞİN ADRESİ</span>
+
+        <h1>
+            En İyi Ürünler,<br>
+            <span>En Uygun Fiyatlar!</span>
+        </h1>
+
+        <p>
+            Alışveriş yapmadan önce fiyatları karşılaştırın,
+            bütçenize en uygun seçeneği keşfedin.
+        </p>
+
+        <form class="search-box" method="GET" action="">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Aradığınız ürünü yazın..."
+                value="{{ query|default:'' }}"
+            >
+
+            <button type="submit">Ürün Ara</button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- OFFER BAR -->
+
+<section class="offer-bar">
+
+    <div>♡ Akıllı Alışveriş</div>
+    <div>✦ En Uygun Fiyatları Keşfedin</div>
+    <div>♡ Bütçenize Dost Alışveriş</div>
+
+</section>
+
+
+<!-- CATEGORIES -->
+
+<section class="categories-section" id="categories">
+
+    <div class="section-heading">
+
+        <span>ARADIĞINIZI KOLAYCA BULUN</span>
+
+        <h2>Kategoriler</h2>
+
+        <p>İlgilendiğiniz kategoriyi seçin.</p>
+
+    </div>
+
+    <div class="categories-container">
+
+        <a href="{% url 'home' %}"
+           class="category-card">
+
+            <span>♡</span>
+            <h3>Tüm Ürünler</h3>
+
+        </a>
+
+        {% for category in categories %}
+
+            <a href="{% url 'home' %}?category={{ category|urlencode }}"
+               class="category-card">
+
+                <span>✦</span>
+                <h3>{{ category }}</h3>
+
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- PRODUCTS -->
+
+<section class="products-section" id="products">
+
+    <div class="section-heading">
+
+        <span>ALIŞVERİŞİN KEYFİNİ ÇIKARIN</span>
+
+        <h2>Öne Çıkan Ürünler</h2>
+
+        <p>
+            Ürün ve kargo fiyatlarını karşılaştırın,
+            en avantajlı mağazayı seçin.
+        </p>
+
+    </div>
+
+
+    <div class="products-container">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <div class="product-image">
+
+                {% if product.image %}
+
+                    <img src="{{ product.image }}"
+                         alt="{{ product.name }}">
+
+                {% else %}
+
+                    <div class="no-image">
+                        {{ product.name }}
+                    </div>
+
+                {% endif %}
+
+                {% if product.en_ucuz_fiyat %}
+
+                    <span class="cheap-badge">
+                        EN UCUZ
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="product-info">
+
+                <form method="POST"
+                      action="{% url 'add_to_favorites' product.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="favorite-button">
+                        ❤️ Favorilere Ekle
+                    </button>
+
+                </form>
+
+
+                <h3>{{ product.name }}</h3>
+
+                <p class="product-description">
+                    {{ product.description }}
+                </p>
+
+
+                <!-- PRICE WITH SHIPPING -->
+
+                {% if product.en_ucuz_fiyat %}
+
+                    <div class="price-area">
+
+                        <span class="price-label">
+                            En Uygun Toplam Fiyat
+                        </span>
+
+                        <h4>
+                            {{ product.en_ucuz_fiyat.toplam_fiyat }} TL
+                        </h4>
+
+                        <span class="store-name">
+                            ♡ {{ product.en_ucuz_fiyat.store }}
+                        </span>
+
+                        <div class="shipping-info">
+
+                            <span>
+                                Ürün:
+                                {{ product.en_ucuz_fiyat.price }} TL
+                            </span>
+
+                            <span>
+                                Kargo:
+                                {{ product.en_ucuz_fiyat.kargo_ucreti }} TL
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="price-area">
+
+                        <span class="price-label">
+                            Ürün Fiyatı
+                        </span>
+
+                        <h4>{{ product.price }} TL</h4>
+
+                        <span class="store-name">
+                            ♡ {{ product.store }}
+                        </span>
+
+                        <p class="shipping-info">
+                            Henüz mağaza teklifi bulunmuyor.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+                <!-- ADD TO CART BUTTON -->
+
+<form method="POST"
+      action="{% url 'add_to_cart' product.id %}">
+
+    {% csrf_token %}
+
+    <button type="submit" class="cart-button">
+        🛒 Sepete Ekle
+    </button>
+
+</form>
+
+
+                <!-- BUY BUTTON -->
+
+                {% if product.en_ucuz_fiyat %}
+
+                    {% if product.en_ucuz_fiyat.product_url %}
+
+                        <a href="{{ product.en_ucuz_fiyat.product_url }}"
+                           class="buy-button"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            En Uygun Fiyata Git
+
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'product_detail' product.id %}"
+                           class="buy-button">
+
+                            Fiyatları İncele
+
+                        </a>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <a href="{% url 'product_detail' product.id %}"
+                       class="buy-button">
+
+                        Fiyatları İncele
+
+                    </a>
+
+                {% endif %}
+
+
+                <!-- PRODUCT DETAILS -->
+
+                <a href="{% url 'product_detail' product.id %}"
+                   class="detail-button">
+
+                    Ürünü İncele
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+            <p class="empty-message">
+                Henüz ürün bulunamadı.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <h3>♡ Ucuz Alışveriş</h3>
+
+    <p>Akıllı alışveriş, doğru fiyat!</p>
+
+    <span>© 2026 Ucuz Alışveriş</span>
+
+</footer>
+
+</body>
+</html>

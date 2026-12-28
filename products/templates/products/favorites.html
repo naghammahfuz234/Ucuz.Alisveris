@@ -1,0 +1,46 @@
+
+{% extends 'products/base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>❤️ Favorilerim</h1>
+
+    {% if products %}
+
+        <div class="products">
+
+            {% for product in products %}
+
+                <div class="product-card">
+
+                    <img src="{{ product.image }}" alt="{{ product.name }}">
+
+                    <h3>{{ product.name }}</h3>
+
+                    <p>{{ product.price }} TL</p>
+
+                    <a href="{% url 'product_detail' product.id %}">
+                        Ürünü İncele
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p>Henüz favori ürününüz bulunmuyor ❤️</p>
+
+        <a href="{% url 'home' %}">
+            Alışverişe Başla
+        </a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

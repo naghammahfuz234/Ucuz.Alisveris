@@ -1,0 +1,172 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sepetim | Ucuz Alışveriş</title>
+
+    <link rel="stylesheet"
+          href="{% static 'products/css/style.css' %}">
+</head>
+
+<body>
+
+<header class="main-header">
+
+    <div class="logo">
+        <span>♡</span> Ucuz Alışveriş
+    </div>
+
+    <nav>
+        <a href="{% url 'home' %}">Ana Sayfa</a>
+        <a href="{% url 'favorites' %}">♡ Favoriler</a>
+        <a href="{% url 'cart' %}">🛒 Sepetim</a>
+    </nav>
+
+</header>
+
+
+<section class="products-section">
+
+    <div class="section-heading">
+
+        <span>ALIŞVERİŞİNİZ</span>
+
+        <h2>Sepetim 🛒</h2>
+
+        <p>Sepetinize eklediğiniz ürünleri buradan yönetebilirsiniz.</p>
+
+    </div>
+
+
+    <div class="cart-container">
+
+        {% for item in cart_items %}
+
+        <div class="cart-item">
+
+            <div class="cart-product-info">
+
+                <h3>{{ item.product.name }}</h3>
+
+                <p>
+                    Birim Fiyat:
+                    {{ item.unit_price }} TL
+                </p>
+
+                <p>
+                    Adet: {{ item.quantity }}
+                </p>
+
+                <h4>
+                    Toplam: {{ item.subtotal }} TL
+                </h4>
+
+            </div>
+
+
+            <div class="cart-actions">
+
+                <form method="POST"
+                      action="{% url 'update_cart' item.product.id %}">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="number"
+                        name="quantity"
+                        value="{{ item.quantity }}"
+                        min="1"
+                        required
+                    >
+
+                    <button type="submit">
+                        Güncelle
+                    </button>
+
+                </form>
+
+
+                <form method="POST"
+                      action="{% url 'remove_from_cart' item.product.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="remove-button">
+                        Ürünü Sil
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-cart">
+
+            <h3>Sepetiniz Henüz Boş ♡</h3>
+
+            <p>Alışverişe başlayarak sepetinize ürün ekleyebilirsiniz.</p>
+
+            <a href="{% url 'home' %}" class="buy-button">
+                Alışverişe Başla
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+
+        {% if cart_items %}
+
+        <div class="cart-summary">
+
+            <h3>Sipariş Özeti</h3>
+
+            <p>
+                Ürünlerin Toplamı:
+                <strong>{{ total }} TL</strong>
+            </p>
+
+            <p>
+                Kargo:
+                <strong>Henüz hesaplanmadı</strong>
+            </p>
+
+            <hr>
+
+            <h2>
+                Genel Toplam: {{ total }} TL
+            </h2>
+
+            <a href="{% url 'home' %}" class="buy-button">
+                Alışverişe Devam Et
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <h3>♡ Ucuz Alışveriş</h3>
+
+    <p>Akıllı alışveriş, doğru fiyat!</p>
+
+    <span>© 2026 Ucuz Alışveriş</span>
+
+</footer>
+
+</body>
+</html>
