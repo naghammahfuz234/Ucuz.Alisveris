@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<h1>Trendyol Ürünlerini Güncelle</h1>
+
+<p>Scavio üzerinden Trendyol ürünlerini arayabilirsiniz.</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div style="margin: 20px 0;">
+        <label for="query">Ürün Adı:</label>
+
+        <input
+            type="text"
+            name="query"
+            id="query"
+            placeholder="Örneğin: iPhone 15"
+            required
+            style="width: 300px; padding: 10px;"
+        >
+    </div>
+
+    <button type="submit" class="default">
+        Trendyol Ürünlerini Getir
+    </button>
+
+</form>
+
+{% endblock %}
