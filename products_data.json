@@ -1,0 +1,7 @@
+[
+{
+  "model": "products.product",
+  "pk": 1,
+  "fields": {
+    "name": "Samsung Galaxy",
+    "category": 
